@@ -201,40 +201,6 @@ class AdminLessonCreateView(APIView):
             return Response({"detail": "Module not found."}, status=status.HTTP_404_NOT_FOUND)
         serializer = AdminLessonCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        next_position = (Lesson.objects.filter(module=module).aggregate(m=Max("position"))["m"] or 0) + 1        
+        next_position = (Lesson.objects.filter(module=module).aggregate(m=Max("position"))["m"] or 0) + 1
         serializer.save(module=module, position=next_position)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
-<<<<<<< HEAD
-
-
-
-class AdminModuleDetailView(APIView):
-    """Admin: update or delete a single module."""
-
-    permission_classes = [permissions.IsAuthenticated]
-
-    def patch(self, request, pk):
-        denied = _require_admin(request)
-        if denied:
-            return denied
-        try:
-            module = Module.objects.get(pk=pk)
-        except Module.DoesNotExist:
-            return Response({"detail": "Module not found."}, status=status.HTTP_404_NOT_FOUND)
-        serializer = AdminModuleCreateSerializer(module, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
-
-    def delete(self, request, pk):
-        denied = _require_admin(request)
-        if denied:
-            return denied
-        try:
-            module = Module.objects.get(pk=pk)
-        except Module.DoesNotExist:
-            return Response({"detail": "Module not found."}, status=status.HTTP_404_NOT_FOUND)
-        module.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
-=======
->>>>>>> dcab0faa0b035e5daeb5d27201af45a64c421eb3

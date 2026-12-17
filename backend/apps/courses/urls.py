@@ -9,7 +9,6 @@ from .views import (
     AdminModuleCreateView,
     AdminModuleDetailView,
     AdminLessonCreateView,
-    AdminModuleDetailView,
 )
 
 urlpatterns = [
@@ -21,10 +20,4 @@ urlpatterns = [
     path("admin/<int:course_id>/modules/", AdminModuleCreateView.as_view(), name="admin_module_create"),
     path("admin/modules/<int:pk>/", AdminModuleDetailView.as_view(), name="admin_module_detail"),
     path("admin/modules/<int:module_id>/lessons/", AdminLessonCreateView.as_view(), name="admin_lesson_create"),
-<<<<<<< HEAD
-    path("admin/modules/<int:pk>/", AdminModuleDetailView.as_view(), name="admin_module_detail"),
-
 ]
-=======
-]
->>>>>>> dcab0faa0b035e5daeb5d27201af45a64c421eb3

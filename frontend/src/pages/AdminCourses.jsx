@@ -7,7 +7,6 @@ const API_BASE = `${import.meta.env.VITE_API_BASE_URL}/courses/admin/`;
 const LESSON_BASE = `${import.meta.env.VITE_API_BASE_URL}/courses/admin/lessons/`;
 const MODULE_CREATE_BASE = `${import.meta.env.VITE_API_BASE_URL}/courses/admin/`; // + <course_id>/modules/
 const LESSON_CREATE_BASE = `${import.meta.env.VITE_API_BASE_URL}/courses/admin/modules/`; // + <module_id>/lessons/
-const MODULE_DETAIL_BASE = `${import.meta.env.VITE_API_BASE_URL}/courses/admin/modules/`; // + <module_id>/
 
 const containerVariants = {
   hidden: {},
@@ -50,6 +49,7 @@ function AdminCourses() {
   const [lessonError, setLessonError] = useState(null);
   const [savingLesson, setSavingLesson] = useState(false);
 
+  // --- Edit Module state ---
   const [editingModuleId, setEditingModuleId] = useState(null);
   const [moduleTitleInput, setModuleTitleInput] = useState("");
 
@@ -58,12 +58,6 @@ function AdminCourses() {
   const [moduleFormData, setModuleFormData] = useState({ title: "", description: "" });
   const [moduleFormError, setModuleFormError] = useState(null);
   const [savingModule, setSavingModule] = useState(false);
-
-  // --- Edit/Delete Module state ---
-  const [editingModuleId, setEditingModuleId] = useState(null);
-  const [moduleEditFormData, setModuleEditFormData] = useState({ title: "", description: "" });
-  const [moduleEditError, setModuleEditError] = useState(null);
-  const [savingModuleEdit, setSavingModuleEdit] = useState(false);
 
   // --- Add Lesson state ---
   const [addingLessonForModuleId, setAddingLessonForModuleId] = useState(null);
@@ -175,6 +169,8 @@ function AdminCourses() {
       setSavingLesson(false);
     }
   };
+
+  // --- Edit / Delete Module handlers ---
   const saveModuleTitle = async (id) => {
     if (!moduleTitleInput.trim()) return;
     try {
@@ -199,7 +195,6 @@ function AdminCourses() {
       alert("Couldn't delete this module.");
     }
   };
-
 
   // --- Add Module handlers ---
   const openAddModuleForm = (courseId) => {
@@ -237,65 +232,6 @@ function AdminCourses() {
       setModuleFormError("Couldn't create the module. Please check the fields.");
     } finally {
       setSavingModule(false);
-    }
-  };
-
-  // --- Edit Module handlers ---
-  const openEditModuleForm = (module) => {
-    setEditingModuleId(module.id);
-    setModuleEditFormData({
-      title: module.title,
-      description: module.description || "",
-    });
-    setModuleEditError(null);
-    setAddingModuleForCourseId(null);
-    setAddingLessonForModuleId(null);
-  };
-
-  const cancelEditModuleForm = () => {
-    setEditingModuleId(null);
-    setModuleEditFormData({ title: "", description: "" });
-    setModuleEditError(null);
-  };
-
-  const handleEditModuleSubmit = async (e, moduleId) => {
-    e.preventDefault();
-    if (!moduleEditFormData.title.trim()) {
-      setModuleEditError("Title is required.");
-      return;
-    }
-    setSavingModuleEdit(true);
-    setModuleEditError(null);
-    try {
-      await axios.patch(
-        `${MODULE_DETAIL_BASE}${moduleId}/`,
-        moduleEditFormData,
-        { headers: getAuthHeaders() }
-      );
-      setEditingModuleId(null);
-      setModuleEditFormData({ title: "", description: "" });
-      loadCourses();
-    } catch (err) {
-      setModuleEditError("Couldn't save the module. Please check the fields.");
-    } finally {
-      setSavingModuleEdit(false);
-    }
-  };
-
-  const handleDeleteModule = async (moduleId) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this module? Its lessons will be deleted too."
-      )
-    )
-      return;
-    try {
-      await axios.delete(`${MODULE_DETAIL_BASE}${moduleId}/`, {
-        headers: getAuthHeaders(),
-      });
-      loadCourses();
-    } catch {
-      alert("Couldn't delete this module.");
     }
   };
 
@@ -485,7 +421,6 @@ function AdminCourses() {
                 <div className="mt-6 border-t border-brand-border pt-4 space-y-4">
                   {course.modules?.map((module) => (
                     <div key={module.id}>
-<<<<<<< HEAD
                       <div className="flex justify-between items-center mb-2 gap-3">
                         {editingModuleId === module.id ? (
                           <input
@@ -532,79 +467,7 @@ function AdminCourses() {
                           )}
                         </div>
                       </div>
-=======
-                      {editingModuleId === module.id ? (
-                        <form
-                          onSubmit={(e) => handleEditModuleSubmit(e, module.id)}
-                          className="border border-brand-border rounded-lg p-3 space-y-2 bg-teal-light mb-2"
-                        >
-                          <input
-                            type="text"
-                            placeholder="Module title"
-                            value={moduleEditFormData.title}
-                            onChange={(e) =>
-                              setModuleEditFormData({
-                                ...moduleEditFormData,
-                                title: e.target.value,
-                              })
-                            }
-                            required
-                            className="w-full border border-brand-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber focus:border-transparent bg-white"
-                          />
-                          <textarea
-                            placeholder="Description (optional)"
-                            value={moduleEditFormData.description}
-                            onChange={(e) =>
-                              setModuleEditFormData({
-                                ...moduleEditFormData,
-                                description: e.target.value,
-                              })
-                            }
-                            rows={2}
-                            className="w-full border border-brand-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber focus:border-transparent bg-white"
-                          />
-                          {moduleEditError && (
-                            <p className="text-red-600 text-xs">{moduleEditError}</p>
-                          )}
-                          <div className="flex gap-3">
-                            <button
-                              type="submit"
-                              disabled={savingModuleEdit}
-                              className="bg-amber text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-amber-dark transition-colors disabled:opacity-50"
-                            >
-                              {savingModuleEdit ? "Saving..." : "Save"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={cancelEditModuleForm}
-                              className="text-xs text-gray-600 px-3 py-1.5"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div className="flex justify-between items-center mb-2">
-                          <h3 className="font-semibold text-sm text-ink">
-                            {module.position}. {module.title}
-                          </h3>
-                          <div className="flex gap-3">
-                            <button
-                              onClick={() => openEditModuleForm(module)}
-                              className="text-xs text-teal hover:underline"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteModule(module.id)}
-                              className="text-xs text-red-600 hover:underline"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      )}
->>>>>>> dcab0faa0b035e5daeb5d27201af45a64c421eb3
+
                       <div className="space-y-2 pl-4">
                         {module.lessons.map((lesson) => (
                           <div
