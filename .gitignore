@@ -1,0 +1,20 @@
+# Environment files
+.env
+backend/.env
+frontend/.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+backend/staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+# Database dumps
+*_dump.json

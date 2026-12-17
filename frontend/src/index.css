@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f1b2d;
+  --color-paper: #f7f9fc;
+  --color-amber: #0c447c;
+  --color-amber-dark: #083055;
+  --color-teal: #1b6fb8;
+  --color-teal-light: #e6f1fb;
+  --color-brand-border: #e1e5eb;
+
+  --font-heading: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+}
+button.bg-amber,
+button.bg-amber-dark,
+.bg-amber button,
+a.bg-amber {
+  color: white !important;
+}
+button, a, [role="button"] {
+  cursor: pointer;
+}
