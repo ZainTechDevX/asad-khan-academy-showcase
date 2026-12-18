@@ -18,3 +18,5 @@ frontend/dist/
 Thumbs.db
 # Database dumps
 *_dump.json
+.vscode/
+.vscode/
